@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>ArthaSanchay - Apple Glass UI Expense, Budget & Reminder Tracker</title>
+  <style>
+    :root {
+      --sf-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --sf-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --ios-blue: #007aff;
+      --ios-green: #34c759;
+      --ios-red: #ff3b30;
+      --ios-orange: #ff9500;
+      --ios-teal: #30b0c7;
+      --ios-indigo: #5856d6;
+      --wa-green: #25d366;
+
+      /* 60% Blur & Translucent Frosted Glass Surface */
+      --glass-card: rgba(255, 255, 255, 0.42);
+      --glass-card-strong: rgba(255, 255, 255, 0.65);
+      --glass-input: rgba(255, 255, 255, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.68);
+      --glass-blur: blur(24px) saturate(180%);
+
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--sf-font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      color: var(--text-main);
+      padding-bottom: 92px;
+      line-height: 1.42;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: #dbeafe;
+    }
+
+    /* Expenses & Finance Wallpaper Layer */
+    .expense-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(52, 199, 89, 0.45), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(0, 122, 255, 0.45), transparent 48%),
+        radial-gradient(circle at 75% 80%, rgba(255, 149, 0, 0.40), transparent 50%),
+        radial-gradient(circle at 20% 85%, rgba(88, 86, 214, 0.40), transparent 45%),
+        linear-gradient(135deg, #e0f2fe 0%, #ede9fe 50%, #fef3c7 100%);
+      overflow: hidden;
+    }
+
+    .bg-pattern {
+      position: absolute;
+      inset: -40px;
+      opacity: 0.48;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%230f172a' stroke-width='1.6'%3E%3Crect x='24' y='28' width='52' height='36' rx='8'/%3E%3Ccircle cx='62' cy='46' r='4' fill='%230f172a'/%3E%3Cpath d='M140 35 h34 v46 h-34 z' rx='4'/%3E%3Cpath d='M147 47 h20 M147 57 h14 M147 67 h18'/%3E%3Ccircle cx='52' cy='148' r='22'/%3E%3Ctext x='44' y='155' font-family='sans-serif' font-size='20' font-weight='bold' fill='%230f172a' stroke='none'%3E%E2%82%B9%3C/text%3E%3Cpath d='M132 168 L148 150 L162 158 L182 134' stroke-width='2.2'/%3E%3Cpolyline points='172,134 182,134 182,144' stroke-width='2.2'/%3E%3Ccircle cx='112' cy='96' r='14'/%3E%3Cpath d='M112 82 v14 h14'/%3E%3C/g%3E%3C/svg%3E");
+      animation: floatWallpaper 28s linear infinite;
+    }
+
+    @keyframes floatWallpaper {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-22px, -18px) scale(1.03); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    /* 60% Frost Blur Overlay */
+    .blur-overlay-60 {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      background: rgba(255, 255, 255, 0.38);
+    }
+
+    /* ================= LOGIN & SIGN UP SCREEN ================= */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      animation: fadeAuth 0.4s var(--spring);
+    }
+
+    @keyframes fadeAuth {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 28px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
+    }
+
+    .auth-logo {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 10px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #007aff, #34c759);
+      color: #fff;
+      font-family: var(--sf-rounded);
+      font-size: 1.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px rgba(0, 122, 255, 0.3);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .auth-header h2 {
+      font-family: var(--sf-rounded);
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .auth-header p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(15, 23, 42, 0.08);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .auth-tab-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.25s var(--spring);
+    }
+
+    .auth-tab-btn.active {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ios-blue);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+    }
+
+    .auth-error {
+      background: rgba(255, 59, 48, 0.15);
+      color: #b91c1c;
+      border: 1px solid rgba(255, 59, 48, 0.35);
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+      text-align: center;
+    }
+
+    .auth-lang-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    /* ================= MAIN APP ================= */
+    header {
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 540px;
+      margin: 0 auto;
+      gap: 6px;
+    }
+
+    .brand h1 {
+      font-family: var(--sf-rounded);
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .brand p {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ios-blue);
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .hdr-select {
+      background: rgba(255, 255, 255, 0.65);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 11px;
+      padding: 5px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      outline: none;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .logout-btn {
+      background: rgba(255, 59, 48, 0.15);
+      color: #b91c1c;
+      border: 1px solid rgba(255, 59, 48, 0.35);
+      border-radius: 11px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: iosSlideIn 0.36s var(--spring) forwards;
+    }
+
+    @keyframes iosSlideIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .due-banner {
+      background: rgba(255, 243, 199, 0.75);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid rgba(255, 149, 0, 0.45);
+      color: #78350f;
+      border-radius: 18px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255, 149, 0, 0.14);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .sum-card {
+      background: var(--glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-radius: 20px;
+      padding: 13px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      transition: transform 0.25s var(--bounce);
+    }
+
+    .sum-card:active {
+      transform: scale(0.96);
+    }
+
+    .sum-card .title {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .sum-card .amount {
+      font-family: var(--sf-rounded);
+      font-size: 1.28rem;
+      font-weight: 800;
+      margin-top: 3px;
+      letter-spacing: -0.5px;
+    }
+
+    .sum-card .sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .wallet-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wallet-pill {
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .wallet-pill .w-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .wallet-pill .w-val {
+      font-family: var(--sf-rounded);
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .budget-card {
+      background: rgba(255, 255, 255, 0.54);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 13px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .budget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .budget-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .budget-set-btn {
+      background: rgba(0, 122, 255, 0.14);
+      color: var(--ios-blue);
+      border: none;
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .budget-nums {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .budget-track {
+      height: 9px;
+      background: rgba(15, 23, 42, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .budget-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s var(--spring), background 0.3s ease;
+    }
+
+    .c-inc { color: #15803d; }
+    .c-exp { color: #dc2626; }
+    .c-sav { color: #0066cc; }
+    .c-bal { color: #0f172a; }
+
+    .card {
+      background: var(--glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-family: var(--sf-rounded);
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .type-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.08);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .type-btn {
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.28s var(--spring);
+    }
+
+    .type-btn.active {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+    }
+
+    .type-btn.active[data-type="expense"] { color: var(--ios-red); }
+    .type-btn.active[data-type="income"] { color: #15803d; }
+    .type-btn.active[data-type="saving"] { color: var(--ios-blue); }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 13px;
+      font-size: 0.94rem;
+      background: var(--glass-input);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .form-control:focus {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: var(--ios-blue);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #1a8cff 0%, #007aff 100%);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 6px 18px rgba(0, 122, 255, 0.32);
+      transition: transform 0.2s var(--bounce);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-cancel {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--ios-blue);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      animation: rowPop 0.3s var(--spring) both;
+    }
+
+    @keyframes rowPop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .tx-left {
+      flex: 1;
+      padding-right: 8px;
+    }
+
+    .tx-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.64rem;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    .pill.income { background: rgba(52, 199, 89, 0.22); color: #15803d; }
+    .pill.expense { background: rgba(255, 59, 48, 0.2); color: #b91c1c; }
+    .pill.saving { background: rgba(0, 122, 255, 0.2); color: #0055b3; }
+    .pill.give { background: rgba(255, 59, 48, 0.2); color: #b91c1c; }
+    .pill.take { background: rgba(52, 199, 89, 0.22); color: #15803d; }
+    .pill.overdue { background: var(--ios-red); color: #fff; }
+    .pill.today { background: var(--ios-orange); color: #fff; }
+
+    .tx-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tx-val {
+      font-family: var(--sf-rounded);
+      font-weight: 800;
+      font-size: 0.94rem;
+    }
+
+    .icon-btn {
+      border: none;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s var(--bounce);
+    }
+
+    .edit-btn {
+      background: rgba(0, 122, 255, 0.16);
+      color: #0066cc;
+    }
+
+    .del-btn {
+      background: rgba(255, 59, 48, 0.16);
+      color: #dc2626;
+    }
+
+    .done-btn {
+      background: rgba(52, 199, 89, 0.24);
+      color: #15803d;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wa-btn {
+      background: rgba(37, 211, 102, 0.22);
+      color: #128c7e;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rem-box, .goal-box {
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .rem-box.urgent {
+      border-color: rgba(255, 59, 48, 0.55);
+      background: rgba(254, 226, 226, 0.55);
+    }
+
+    .rem-box.settled {
+      opacity: 0.62;
+    }
+
+    .rem-top, .goal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .goal-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .goal-nums {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 4px 0 7px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: rgba(15, 23, 42, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--ios-blue), var(--ios-teal));
+      border-radius: 99px;
+    }
+
+    .goal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .goal-actions input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.65);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .chart-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    canvas {
+      max-width: 100%;
+    }
+
+    .legend-list {
+      width: 100%;
+    }
+
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.12);
+    }
+
+    .legend-item:last-child {
+      border-bottom: none;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 7px;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.65);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .action-btn.danger {
+      background: rgba(255, 59, 48, 0.16);
+      border-color: rgba(255, 59, 48, 0.35);
+      color: #b91c1c;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(28px) saturate(210%);
+      -webkit-backdrop-filter: blur(28px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 24px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 7px 4px;
+      z-index: 40;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.24s var(--bounce), color 0.2s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--ios-blue);
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    .nav-btn span.ico {
+      font-size: 1.18rem;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: -2px;
+      right: 10px;
+      background: var(--ios-red);
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 99px;
+      display: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      padding: 16px 0;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Wallpaper + 60% Blur -->
+  <div class="expense-wallpaper">
+    <div class="bg-pattern"></div>
+  </div>
+  <div class="blur-overlay-60"></div>
+
+  <!-- ================= LOGIN & SIGN UP OVERLAY ================= -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-lang-bar">
+        <select id="authLangSelect" class="hdr-select" onchange="changeLanguage(this.value)">
+          <option value="en">English</option>
+          <option value="mr">मराठी</option>
+          <option value="hi">हिंदी</option>
+        </select>
+      </div>
+
+      <div class="auth-logo">₹</div>
+      <div class="auth-header">
+        <h2 data-i18n="appTitle">ArthaSanchay</h2>
+        <p data-i18n="authSub">Personal Expense, Savings & Reminder Vault</p>
+      </div>
+
+      <div class="auth-switch">
+        <button type="button" id="btnShowSignIn" class="auth-tab-btn active" onclick="toggleAuthMode('signin')" data-i18n="signInTab">Sign In</button>
+        <button type="button" id="btnShowSignUp" class="auth-tab-btn" onclick="toggleAuthMode('signup')" data-i18n="signUpTab">Sign Up</button>
+      </div>
+
+      <div id="authErrorMsg" class="auth-error"></div>
+
+      <!-- SIGN IN FORM -->
+      <form id="signInForm" onsubmit="handleSignIn(event)">
+        <div class="form-group">
+          <label data-i18n="mobileOrEmail">Mobile Number or Email</label>
+          <input type="text" id="loginUser" class="form-control" placeholder="e.g. 9876543210 or name@email.com" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="passwordOrPin">Password / PIN</label>
+          <input type="password" id="loginPass" class="form-control" placeholder="••••••" required />
+        </div>
+        <button type="submit" class="btn-primary" data-i18n="signInBtn">Sign In →</button>
+      </form>
+
+      <!-- SIGN UP (REGISTRATION) FORM -->
+      <form id="signUpForm" style="display:none;" onsubmit="handleSignUp(event)">
+        <div class="form-group">
+          <label data-i18n="fullName">Full Name</label>
+          <input type="text" id="regName" class="form-control" placeholder="e.g. Kiran Jadhav" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="mobileOrEmail">Mobile Number or Email</label>
+          <input type="text" id="regUser" class="form-control" placeholder="e.g. 9876543210 or name@email.com" required />
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label data-i18n="createPass">Create Password</label>
+            <input type="password" id="regPass" class="form-control" placeholder="Min 4 chars" minlength="4" required />
+          </div>
+          <div class="form-group">
+            <label data-i18n="confirmPass">Confirm Password</label>
+            <input type="password" id="regConfirmPass" class="form-control" placeholder="Re-enter" minlength="4" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" data-i18n="createAccBtn">Create Account ✓</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APPLICATION ================= -->
+  <div id="appContainer" style="display:none;">
+    <header>
+      <div class="header-row">
+        <div class="brand">
+          <h1 data-i18n="appTitle">ArthaSanchay</h1>
+          <p id="welcomeUserText">Welcome</p>
+        </div>
+        <div class="header-controls">
+          <select id="langSelect" class="hdr-select" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="mr">मराठी</option>
+            <option value="hi">हिंदी</option>
+          </select>
+          <select id="monthFilter" class="hdr-select" onchange="refreshAll()">
+            <option value="ALL">All Months</option>
+          </select>
+          <button type="button" class="logout-btn" onclick="handleLogout()" title="Logout" data-i18n="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. HOME / QUICK ENTRY -->
+      <section id="pane-home" class="tab-pane active">
+        <div id="dueAlertBanner" class="due-banner" style="display:none;" onclick="openTab('reminders')">
+          <span id="dueAlertText">🔔 Pending payment reminders!</span>
+          <span>→</span>
+        </div>
+
+        <div class="summary-grid">
+          <div class="sum-card">
+            <div class="title" data-i18n="totalIncome">Total Income</div>
+            <div class="amount c-inc" id="sumIncome">₹0</div>
+            <div class="sub" data-i18n="subIncome">Total Received</div>
+          </div>
+          <div class="sum-card">
+            <div class="title" data-i18n="totalExpense">Total Expense</div>
+            <div class="amount c-exp" id="sumExpense">₹0</div>
+            <div class="sub" data-i18n="subExpense">Daily Spending</div>
+          </div>
+          <div class="sum-card">
+            <div class="title" data-i18n="totalSaving">Total Savings</div>
+            <div class="amount c-sav" id="sumSaving">₹0</div>
+            <div class="sub" id="savingRateText">Savings Rate: 0%</div>
+          </div>
+          <div class="sum-card">
+            <div class="title" data-i18n="netBalance">Net Balance</div>
+            <div class="amount c-bal" id="sumBalance">₹0</div>
+            <div class="sub" data-i18n="subBalance">Income - Exp - Sav</div>
+          </div>
+        </div>
+
+        <div class="wallet-strip">
+          <div class="wallet-pill">
+            <span class="w-lbl" data-i18n="walletCash">💵 Cash Balance</span>
+            <span class="w-val" id="balCash">₹0</span>
+          </div>
+          <div class="wallet-pill">
+            <span class="w-lbl" data-i18n="walletBank">🏦 Bank / UPI</span>
+            <span class="w-val" id="balBank">₹0</span>
+          </div>
+          <div class="wallet-pill">
+            <span class="w-lbl" data-i18n="walletCard">💳 Card Spend</span>
+            <span class="w-val c-exp" id="balCard">₹0</span>
+          </div>
+        </div>
+
+        <div class="budget-card">
+          <div class="budget-top">
+            <span class="budget-title" id="budgetCardTitle">📊 Monthly Expense Budget</span>
+            <button type="button" class="budget-set-btn" onclick="promptBudgetLimit()" data-i18n="setBudgetBtn">Set Limit</button>
+          </div>
+          <div class="budget-nums">
+            <span id="budgetUsedText">Spent: ₹0</span>
+            <span id="budgetLimitText">Limit: Not Set</span>
+          </div>
+          <div class="budget-track">
+            <div class="budget-fill" id="budgetProgressFill" style="width:0%; background:var(--ios-green);"></div>
+          </div>
+        </div>
+
+        <div class="card" id="entryCard">
+          <div class="card-header">
+            <span class="card-title" id="formCardTitle" data-i18n="quickEntry">Quick Entry</span>
+          </div>
+
+          <div class="type-tabs">
+            <button type="button" class="type-btn active" data-type="expense" onclick="selectType('expense')" data-i18n="expense">Expense</button>
+            <button type="button" class="type-btn" data-type="income" onclick="selectType('income')" data-i18n="income">Income</button>
+            <button type="button" class="type-btn" data-type="saving" onclick="selectType('saving')" data-i18n="saving">Savings</button>
+          </div>
+
+          <form id="entryForm" onsubmit="saveTransaction(event)">
+            <div class="row-2">
+              <div class="form-group">
+                <label data-i18n="amount">Amount (₹)</label>
+                <input type="number" id="inpAmount" class="form-control" placeholder="0.00" step="0.01" required />
+              </div>
+              <div class="form-group">
+                <label data-i18n="date">Date</label>
+                <input type="date" id="inpDate" class="form-control" required />
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="form-group">
+                <label data-i18n="category">Category</label>
+                <select id="inpCategory" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label data-i18n="paymentMode">Payment Mode</label>
+                <select id="inpMode" class="form-control">
+                  <option value="UPI / GPay">UPI / GPay</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Debit / Credit Card">Debit / Credit Card</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="note">Note / Details (Optional)</label>
+              <input type="text" id="inpNote" class="form-control" placeholder="e.g. Milk, Vegetables, Petrol, Bill..." />
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitTxBtn" data-i18n="saveBtn">+ Save Entry</button>
+            <button type="button" class="btn-cancel" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()" data-i18n="cancelEdit">Cancel Edit</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="recentTx">Recent 5 Entries</span>
+            <a href="#" onclick="openTab('list'); return false;" style="font-size:0.8rem; color:var(--ios-blue); font-weight:700; text-decoration:none;" data-i18n="viewAll">View All →</a>
+          </div>
+          <div id="recentTxList"></div>
+        </div>
+      </section>
+
+      <!-- 2. LEND & BORROW REMINDERS -->
+      <section id="pane-reminders" class="tab-pane">
+        <div class="summary-grid">
+          <div class="sum-card">
+            <div class="title" data-i18n="toPayTotal">To Return (Payable)</div>
+            <div class="amount c-exp" id="sumToPay">₹0</div>
+            <div class="sub" data-i18n="subToPay">Borrowed from others</div>
+          </div>
+          <div class="sum-card">
+            <div class="title" data-i18n="toReceiveTotal">To Receive (Receivable)</div>
+            <div class="amount c-inc" id="sumToReceive">₹0</div>
+            <div class="sub" data-i18n="subToReceive">Given to others</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="addReminderTitle">Add Money Return / Collect Reminder</span>
+          </div>
+
+          <form onsubmit="addReminder(event)">
+            <div class="form-group">
+              <label data-i18n="remType">Reminder Type</label>
+              <select id="remType" class="form-control" required>
+                <option value="give" data-i18n="optGive">Borrowed Money → Need to Return</option>
+                <option value="take" data-i18n="optTake">Lent Money → Need to Collect Back</option>
+              </select>
+            </div>
+
+            <div class="row-2">
+              <div class="form-group">
+                <label data-i18n="personName">Person Name</label>
+                <input type="text" id="remPerson" class="form-control" placeholder="e.g. Rahul, Shopkeeper..." required />
+              </div>
+              <div class="form-group">
+                <label data-i18n="amount">Amount (₹)</label>
+                <input type="number" id="remAmount" class="form-control" placeholder="1000" min="1" step="0.01" required />
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="form-group">
+                <label data-i18n="dueDate">Reminder / Due Date</label>
+                <input type="date" id="remDueDate" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label data-i18n="note">Reason / Note</label>
+                <input type="text" id="remNote" class="form-control" placeholder="e.g. Hand loan, Bill..." />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" data-i18n="saveRemBtn">🔔 Set Reminder</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="activeReminders">Reminders List</span>
+          </div>
+          <div id="remindersList"></div>
+        </div>
+      </section>
+
+      <!-- 3. SAVINGS GOALS -->
+      <section id="pane-goals" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="newGoalTitle">Create Savings Goal</span>
+          </div>
+          <form onsubmit="addGoal(event)">
+            <div class="form-group">
+              <label data-i18n="goalName">Goal Title</label>
+              <input type="text" id="goalTitle" class="form-control" placeholder="e.g. Emergency Fund, Bike, Trip..." required />
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label data-i18n="targetAmt">Target Amount (₹)</label>
+                <input type="number" id="goalTarget" class="form-control" placeholder="50000" min="1" required />
+              </div>
+              <div class="form-group">
+                <label data-i18n="alreadySaved">Already Saved (₹)</label>
+                <input type="number" id="goalSaved" class="form-control" placeholder="0" min="0" value="0" />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" data-i18n="addGoalBtn">+ Add Goal</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="yourGoals">Your Savings Goals</span>
+          </div>
+          <div id="goalsContainer"></div>
+        </div>
+      </section>
+
+      <!-- 4. CHARTS -->
+      <section id="pane-charts" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="expChartTitle">Category Expense Breakdown</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="donutCanvas" width="220" height="220"></canvas>
+            <div id="donutLegend" class="legend-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="barChartTitle">Monthly Income vs Expense vs Savings</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="barCanvas" width="340" height="210"></canvas>
+            <div style="font-size:0.75rem; color:var(--text-muted); display:flex; gap:14px; font-weight:600;">
+              <span><i class="dot" style="background:#34c759;"></i><span data-i18n="income">Income</span></span>
+              <span><i class="dot" style="background:#ff3b30;"></i><span data-i18n="expense">Expense</span></span>
+              <span><i class="dot" style="background:#007aff;"></i><span data-i18n="saving">Savings</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ALL HISTORY -->
+      <section id="pane-list" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="allHistory">All Transactions</span>
+          </div>
+          <div class="row-2" style="margin-bottom:10px;">
+            <select id="filterType" class="form-control" onchange="renderFullList()">
+              <option value="ALL" data-i18n="allTypes">All Types</option>
+              <option value="income" data-i18n="income">Income</option>
+              <option value="expense" data-i18n="expense">Expense</option>
+              <option value="saving" data-i18n="saving">Savings</option>
+            </select>
+            <input type="text" id="filterSearch" class="form-control" placeholder="Search..." oninput="renderFullList()" />
+          </div>
+          <div id="allTxList"></div>
+        </div>
+      </section>
+
+      <!-- 6. BACKUP & PROFILE -->
+      <section id="pane-backup" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="profileTitle">Account Profile</span>
+          </div>
+          <p id="profileDetails" style="font-size:0.86rem; color:var(--text-main); font-weight:600; margin-bottom:12px;"></p>
+          <button class="action-btn" onclick="handleLogout()" data-i18n="logoutFullBtn">🔒 Lock & Logout</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="backupTitle">Excel (CSV) Export & Import</span>
+          </div>
+          <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:14px;" data-i18n="backupDesc">
+            All your data is stored offline in your phone browser. Export to CSV anytime to open in MS Excel.
+          </p>
+          <button class="action-btn" onclick="exportCSV()" data-i18n="exportBtn">📥 Download Excel (CSV)</button>
+          <button class="action-btn" onclick="document.getElementById('csvFile').click()" data-i18n="importBtn">📤 Import from CSV</button>
+          <input type="file" id="csvFile" accept=".csv" style="display:none" onchange="importCSV(event)" />
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="resetTitle">Data Reset</span>
+          </div>
+          <button class="action-btn danger" onclick="resetAll()" data-i18n="resetBtn">🗑️ Clear All Data Permanently</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Dock Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="openTab('home', this)">
+        <span class="ico">🏠</span>
+        <span data-i18n="navHome">Home</span>
+      </button>
+      <button class="nav-btn" onclick="openTab('reminders', this)">
+        <span class="ico">🔔</span>
+        <span data-i18n="navRem">Remind</span>
+        <span id="remNavBadge" class="nav-badge">0</span>
+      </button>
+      <button class="nav-btn" onclick="openTab('goals', this)">
+        <span class="ico">🎯</span>
+        <span data-i18n="navGoals">Goals</span>
+      </button>
+      <button class="nav-btn" onclick="openTab('charts', this)">
+        <span class="ico">📊</span>
+        <span data-i18n="navCharts">Charts</span>
+      </button>
+      <button class="nav-btn" onclick="openTab('list', this)">
+        <span class="ico">📋</span>
+        <span data-i18n="navList">History</span>
+      </button>
+      <button class="nav-btn" onclick="openTab('backup', this)">
+        <span class="ico">⚙️</span>
+        <span data-i18n="navBackup">Backup</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const TX_KEY = 'arthasanchay_tx_v3';
+    const GOAL_KEY = 'arthasanchay_goals_v3';
+    const REM_KEY = 'arthasanchay_rem_v3';
+    const LANG_KEY = 'arthasanchay_lang_v3';
+    const BUDGET_KEY = 'arthasanchay_budget_v3';
+    const USERS_KEY = 'arthasanchay_users_v1';
+    const SESSION_KEY = 'arthasanchay_session_v1';
+
+    const CAT_MAP = {
+      expense: [
+        'Groceries & Kirana',
+        'Vegetables & Fruits',
+        'Milk & Dairy',
+        'Food, Tea & Snacks',
+        'Hotel & Dining Out',
+        'Petrol, Diesel & CNG',
+        'Auto, Bus & Travel',
+        'Mobile & Wi-Fi Recharge',
+        'Electricity & Water Bill',
+        'Gas Cylinder (LPG)',
+        'House Rent & Maintenance',
+        'Medicine & Doctor',
+        'Personal Care & Salon',
+        'Clothes & Footwear',
+        'Household & Cleaning Items',
+        'Kids & School Fees',
+        'EMI & Loan Payment',
+        'Gifts & Functions',
+        'Vehicle Repair & Servicing',
+        'Other Daily Expense'
+      ],
+      income: [
+        'Salary',
+        'Business Profit',
+        'Freelance / Part-Time Work',
+        'Interest / Dividend',
+        'Bonus / Incentive',
+        'Money Returned by Friend',
+        'Other Income'
+      ],
+      saving: [
+        'Bank Savings Account',
+        'SIP / Mutual Fund',
+        'Emergency Fund',
+        'Fixed Deposit (FD / RD)',
+        'Gold / Silver Investment',
+        'PPF / NPS',
+        'Other Savings'
+      ]
+    };
+
+    const I18N = {
+      en: {
+        appTitle: 'ArthaSanchay',
+        authSub: 'Personal Expense, Savings & Reminder Vault',
+        signInTab: 'Sign In',
+        signUpTab: 'Sign Up',
+        mobileOrEmail: 'Mobile Number or Email',
+        passwordOrPin: 'Password / PIN',
+        signInBtn: 'Sign In →',
+        fullName: 'Full Name',
+        createPass: 'Create Password',
+        confirmPass: 'Confirm Password',
+        createAccBtn: 'Create Account ✓',
+        logoutBtn: 'Logout',
+        logoutFullBtn: '🔒 Lock & Logout',
+        profileTitle: 'Account Profile',
+        allMonths: 'All Months',
+        totalIncome: 'Total Income',
+        subIncome: 'Total Received',
+        totalExpense: 'Total Expense',
+        subExpense: 'Daily Spending',
+        totalSaving: 'Total Savings',
+        savingRate: 'Savings Rate',
+        netBalance: 'Net Balance',
+        subBalance: 'Income - Exp - Sav',
+        walletCash: '💵 Cash Balance',
+        walletBank: '🏦 Bank / UPI',
+        walletCard: '💳 Card Spend',
+        budgetTitle: '📊 Monthly Expense Budget',
+        setBudgetBtn: 'Set Limit',
+        spentLbl: 'Spent',
+        limitLbl: 'Limit',
+        notSet: 'Not Set',
+        quickEntry: 'Quick Entry',
+        editEntryTitle: 'Edit Transaction',
+        expense: 'Expense',
+        income: 'Income',
+        saving: 'Savings',
+        amount: 'Amount (₹)',
+        date: 'Date',
+        category: 'Category',
+        paymentMode: 'Payment Mode',
+        note: 'Note / Details',
+        saveBtn: '+ Save Entry',
+        updateBtn: '✓ Update Entry',
+        cancelEdit: 'Cancel Edit',
+        recentTx: 'Recent 5 Entries',
+        viewAll: 'View All →',
+        toPayTotal: 'To Return (Payable)',
+        subToPay: 'Borrowed from others',
+        toReceiveTotal: 'To Receive (Receivable)',
+        subToReceive: 'Given to others',
+        addReminderTitle: 'Add Money Return / Collect Reminder',
+        remType: 'Reminder Type',
+        optGive: 'Borrowed Money → Need to Return',
+        optTake: 'Lent Money → Need to Collect Back',
+        personName: 'Person Name',
+        dueDate: 'Reminder / Due Date',
+        saveRemBtn: '🔔 Set Reminder',
+        activeReminders: 'Reminders List',
+        newGoalTitle: 'Create Savings Goal',
+        goalName: 'Goal Title',
+        targetAmt: 'Target Amount (₹)',
+        alreadySaved: 'Already Saved (₹)',
+        addGoalBtn: '+ Add Goal',
+        yourGoals: 'Your Savings Goals',
+        expChartTitle: 'Category Expense Breakdown',
+        barChartTitle: 'Monthly Income vs Expense vs Savings',
+        allHistory: 'All Transactions',
+        allTypes: 'All Types',
+        backupTitle: 'Excel (CSV) Export & Import',
+        backupDesc: 'All your data is stored offline in your phone browser. Export to CSV anytime to open in MS Excel.',
+        exportBtn: '📥 Download Excel (CSV)',
+        importBtn: '📤 Import from CSV',
+        resetTitle: 'Data Reset',
+        resetBtn: '🗑️ Clear All Data Permanently',
+        navHome: 'Home',
+        navRem: 'Remind',
+        navGoals: 'Goals',
+        navCharts: 'Charts',
+        navList: 'History',
+        navBackup: 'Backup',
+        badgeGive: 'To Return',
+        badgeTake: 'To Receive',
+        overdue: 'Overdue!',
+        dueToday: 'Due Today!',
+        settled: 'Settled',
+        markDone: '✓ Settled',
+        waShare: 'WhatsApp',
+        depositBtn: '+ Add',
+        emptyMsg: 'No records found.',
+        dueBannerText: 'pending payment reminder(s) due!'
+      },
+      mr: {
+        appTitle: 'अर्थसंचय',
+        authSub: 'तुमचा वैयक्तिक खर्च, बचत आणि रिमाइंडर व्हॉल्ट',
+        signInTab: 'लॉगिन (Sign In)',
+        signUpTab: 'नवीन खाते (Sign Up)',
+        mobileOrEmail: 'मोबाईल नंबर किंवा ईमेल',
+        passwordOrPin: 'पासवर्ड / पिन',
+        signInBtn: 'लॉगिन करा →',
+        fullName: 'पूर्ण नाव',
+        createPass: 'पासवर्ड तयार करा',
+        confirmPass: 'पासवर्ड पुन्हा टाका',
+        createAccBtn: 'खाते तयार करा ✓',
+        logoutBtn: 'बाहेर पडा',
+        logoutFullBtn: '🔒 लॉक आणि लॉगआउट करा',
+        profileTitle: 'तुमचे खाते (Profile)',
+        allMonths: 'सर्व महिने',
+        totalIncome: 'एकूण उत्पन्न',
+        subIncome: 'जमा रक्कम',
+        totalExpense: 'एकूण खर्च',
+        subExpense: 'दैनंदिन खर्च',
+        totalSaving: 'एकूण बचत',
+        savingRate: 'बचत दर',
+        netBalance: 'हातात शिल्लक',
+        subBalance: 'उत्पन्न - खर्च - बचत',
+        walletCash: '💵 रोख (Cash)',
+        walletBank: '🏦 बँक / UPI',
+        walletCard: '💳 कार्ड खर्च',
+        budgetTitle: '📊 मासिक खर्च बजेट मर्यादा',
+        setBudgetBtn: 'बजेट ठरवा',
+        spentLbl: 'खर्च',
+        limitLbl: 'मर्यादा',
+        notSet: 'ठरवलेले नाही',
+        quickEntry: 'झटपट व्यवहार नोंदवा',
+        editEntryTitle: 'व्यवहार एडिट करा',
+        expense: 'खर्च',
+        income: 'उत्पन्न',
+        saving: 'बचत',
+        amount: 'रक्कम (₹)',
+        date: 'तारीख',
+        category: 'श्रेणी (English)',
+        paymentMode: 'माध्यम',
+        note: 'तपशील / टीप',
+        saveBtn: '+ नोंद जतन करा',
+        updateBtn: '✓ बदल जतन करा',
+        cancelEdit: 'रद्द करा',
+        recentTx: 'अलीकडील ५ व्यवहार',
+        viewAll: 'सर्व पहा →',
+        toPayTotal: 'परत द्यायचे एकूण',
+        subToPay: 'इतरांकडून घेतलेले पैसे',
+        toReceiveTotal: 'परत घ्यायचे एकूण',
+        subToReceive: 'इतरांना दिलेले पैसे',
+        addReminderTitle: 'पैसे परत देणे / घेणे रिमाइंडर',
+        remType: 'रिमाइंडर प्रकार',
+        optGive: 'पैसे घेतले आहेत → परत द्यायचे',
+        optTake: 'पैसे दिले आहेत → परत घ्यायचे',
+        personName: 'व्यक्तीचे नाव',
+        dueDate: 'परत करण्याची तारीख',
+        saveRemBtn: '🔔 रिमाइंडर लावा',
+        activeReminders: 'रिमाइंडर यादी',
+        newGoalTitle: 'नवीन बचत उद्दिष्ट',
+        goalName: 'उद्दिष्टाचे नाव',
+        targetAmt: 'लक्ष्य रक्कम (₹)',
+        alreadySaved: 'आधीच जमा (₹)',
+        addGoalBtn: '+ उद्दिष्ट जोडा',
+        yourGoals: 'तुमची बचत उद्दिष्टे',
+        expChartTitle: 'श्रेणीनुसार खर्च विश्लेषण',
+        barChartTitle: 'मासिक उत्पन्न, खर्च व बचत तुलना',
+        allHistory: 'सर्व व्यवहार यादी',
+        allTypes: 'सर्व प्रकार',
+        backupTitle: 'Excel (CSV) बॅकअप',
+        backupDesc: 'तुमचा सर्व डेटा मोबाईलमध्ये ऑफलाईन सुरक्षित आहे. Excel मध्ये पाहण्यासाठी डाउनलोड करा.',
+        exportBtn: '📥 Excel (CSV) डाउनलोड करा',
+        importBtn: '📤 CSV मधून इम्पोर्ट करा',
+        resetTitle: 'डेटा रीसेट',
+        resetBtn: '🗑️ सर्व डेटा कायमचा पुसून टाका',
+        navHome: 'मुख्य',
+        navRem: 'रिमाइंडर',
+        navGoals: 'उद्दिष्टे',
+        navCharts: 'आलेख',
+        navList: 'यादी',
+        navBackup: 'बॅकअप',
+        badgeGive: 'द्यायचे आहेत',
+        badgeTake: 'घ्यायचे आहेत',
+        overdue: 'मुदत उलटली!',
+        dueToday: 'आज द्यायचे/घ्यायचे!',
+        settled: 'पूर्ण झाले',
+        markDone: '✓ पूर्ण',
+        waShare: 'WhatsApp',
+        depositBtn: '+ जमा',
+        emptyMsg: 'कोणतीही नोंद उपलब्ध नाही.',
+        dueBannerText: 'पैसे देण्या-घेण्याचे रिमाइंडर आले आहेत!'
+      },
+      hi: {
+        appTitle: 'अर्थसंचय',
+        authSub: 'आपका व्यक्तिगत खर्च, बचत और रिमाइंडर वॉल्ट',
+        signInTab: 'लॉगिन (Sign In)',
+        signUpTab: 'नया खाता (Sign Up)',
+        mobileOrEmail: 'मोबाइल नंबर या ईमेल',
+        passwordOrPin: 'पासवर्ड / पिन',
+        signInBtn: 'लॉगिन करें →',
+        fullName: 'पूरा नाम',
+        createPass: 'पासवर्ड बनाएं',
+        confirmPass: 'पासवर्ड दोबारा लिखें',
+        createAccBtn: 'खाता बनाएं ✓',
+        logoutBtn: 'लॉगआउट',
+        logoutFullBtn: '🔒 लॉक और लॉगआउट करें',
+        profileTitle: 'अकाउंट प्रोफ़ाइल',
+        allMonths: 'सभी महीने',
+        totalIncome: 'कुल आय',
+        subIncome: 'कुल प्राप्त राशि',
+        totalExpense: 'कुल खर्च',
+        subExpense: 'दैनिक खर्च',
+        totalSaving: 'कुल बचत',
+        savingRate: 'बचत दर',
+        netBalance: 'शेष राशि',
+        subBalance: 'आय - खर्च - बचत',
+        walletCash: '💵 नकद (Cash)',
+        walletBank: '🏦 बैंक / UPI',
+        walletCard: '💳 कार्ड खर्च',
+        budgetTitle: '📊 मासिक खर्च बजट सीमा',
+        setBudgetBtn: 'बजट सेट करें',
+        spentLbl: 'खर्च',
+        limitLbl: 'सीमा',
+        notSet: 'सेट नहीं है',
+        quickEntry: 'नया लेनदेन दर्ज करें',
+        editEntryTitle: 'लेनदेन संपादित करें (Edit)',
+        expense: 'खर्च',
+        income: 'आय',
+        saving: 'बचत',
+        amount: 'राशि (₹)',
+        date: 'तारीख',
+        category: 'श्रेणी (English)',
+        paymentMode: 'भुगतान माध्यम',
+        note: 'विवरण / नोट',
+        saveBtn: '+ एंट्री सेव करें',
+        updateBtn: '✓ बदलाव सेव करें',
+        cancelEdit: 'रद्द करें',
+        recentTx: 'हाल के 5 लेनदेन',
+        viewAll: 'सभी देखें →',
+        toPayTotal: 'वापस देने हैं (Payable)',
+        subToPay: 'दूसरों से लिए गए पैसे',
+        toReceiveTotal: 'वापस लेने हैं (Receivable)',
+        subToReceive: 'दूसरों को दिए गए पैसे',
+        addReminderTitle: 'पैसे लेने / देने का रिमाइंडर',
+        remType: 'रिमाइंडर का प्रकार',
+        optGive: 'पैसे लिए हैं → वापस देने हैं',
+        optTake: 'पैसे दिए हैं → वापस लेने हैं',
+        personName: 'व्यक्ति का नाम',
+        dueDate: 'वापसी की तारीख',
+        saveRemBtn: '🔔 रिमाइंडर सेट करें',
+        activeReminders: 'रिमाइंडर सूची',
+        newGoalTitle: 'नया बचत लक्ष्य',
+        goalName: 'लक्ष्य का नाम',
+        targetAmt: 'लक्ष्य राशि (₹)',
+        alreadySaved: 'पहले से जमा (₹)',
+        addGoalBtn: '+ लक्ष्य जोड़ें',
+        yourGoals: 'आपके बचत लक्ष्य',
+        expChartTitle: 'श्रेणी अनुसार खर्च',
+        barChartTitle: 'मासिक आय, खर्च और बचत तुलना',
+        allHistory: 'सभी लेनदेन',
+        allTypes: 'सभी प्रकार',
+        backupTitle: 'Excel (CSV) बैकअप',
+        backupDesc: 'आपका सारा डेटा फोन में ऑफ़लाइन सुरक्षित है। Excel में देखने के लिए डाउनलोड करें।',
+        exportBtn: '📥 Excel (CSV) डाउनलोड करें',
+        importBtn: '📤 CSV से इम्पोर्ट करें',
+        resetTitle: 'डेटा रीसेट',
+        resetBtn: '🗑️ सारा डेटा हमेशा के लिए हटाएं',
+        navHome: 'होम',
+        navRem: 'रिमाइंडर',
+        navGoals: 'लक्ष्य',
+        navCharts: 'चार्ट',
+        navList: 'सूची',
+        navBackup: 'बैकअप',
+        badgeGive: 'देने हैं',
+        badgeTake: 'लेने हैं',
+        overdue: 'तारीख निकल गई!',
+        dueToday: 'आज की तारीख!',
+        settled: 'पूरा हुआ',
+        markDone: '✓ पूरा',
+        waShare: 'WhatsApp',
+        depositBtn: '+ जमा',
+        emptyMsg: 'कोई रिकॉर्ड नहीं मिला।',
+        dueBannerText: 'पैसे लेन-देन के रिमाइंडर बाकी हैं!'
+      }
+    };
+
+    const CHART_COLORS = ['#007aff', '#34c759', '#ff3b30', '#ff9500', '#5856d6', '#af52de', '#30b0c7', '#64748b', '#0284c7', '#ea580c'];
+
+    let currentLang = localStorage.getItem(LANG_KEY) || 'en';
+    let activeType = 'expense';
+    let editingTxId = null;
+    let transactions = JSON.parse(localStorage.getItem(TX_KEY)) || [];
+    let goals = JSON.parse(localStorage.getItem(GOAL_KEY)) || [];
+    let reminders = JSON.parse(localStorage.getItem(REM_KEY)) || [];
+    let monthlyBudgetLimit = parseFloat(localStorage.getItem(BUDGET_KEY)) || 0;
+
+    // Auth State
+    let users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+    let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
+
+    // Init
+    document.getElementById('inpDate').valueAsDate = new Date();
+    document.getElementById('remDueDate').valueAsDate = new Date();
+    document.getElementById('langSelect').value = currentLang;
+    document.getElementById('authLangSelect').value = currentLang;
+    selectType('expense');
+    applyLanguage();
+    checkAuthStatus();
+
+    /* ================= AUTH LOGIC (SIGN UP & SIGN IN) ================= */
+    function checkAuthStatus() {
+      const authScreen = document.getElementById('authScreen');
+      const appContainer = document.getElementById('appContainer');
+
+      if (currentUser) {
+        authScreen.style.display = 'none';
+        appContainer.style.display = 'block';
+        document.getElementById('welcomeUserText').textContent = `Hi, ${currentUser.name}`;
+        document.getElementById('profileDetails').textContent = `👤 ${currentUser.name} (${currentUser.userid})`;
+        updateMonths();
+        refreshAll();
+      } else {
+        authScreen.style.display = 'flex';
+        appContainer.style.display = 'none';
+        // If no user registered yet, default to Sign Up tab
+        toggleAuthMode(users.length === 0 ? 'signup' : 'signin');
+      }
+    }
+
+    function toggleAuthMode(mode) {
+      const errBox = document.getElementById('authErrorMsg');
+      errBox.style.display = 'none';
+
+      const isSignIn = mode === 'signin';
+      document.getElementById('signInForm').style.display = isSignIn ? 'block' : 'none';
+      document.getElementById('signUpForm').style.display = isSignIn ? 'none' : 'block';
+      document.getElementById('btnShowSignIn').classList.toggle('active', isSignIn);
+      document.getElementById('btnShowSignUp').classList.toggle('active', !isSignIn);
+    }
+
+    function showAuthError(msg) {
+      const errBox = document.getElementById('authErrorMsg');
+      errBox.textContent = msg;
+      errBox.style.display = 'block';
+    }
+
+    function handleSignUp(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const userid = document.getElementById('regUser').value.trim().toLowerCase();
+      const pass = document.getElementById('regPass').value;
+      const confirmPass = document.getElementById('regConfirmPass').value;
+
+      if (pass !== confirmPass) {
+        return showAuthError('Passwords do not match!');
+      }
+
+      if (users.some(u => u.userid === userid)) {
+        return showAuthError('Account already exists! Please Sign In.');
+      }
+
+      const newUser = { id: Date.now(), name, userid, pass };
+      users.push(newUser);
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+
+      currentUser = { name: newUser.name, userid: newUser.userid };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+
+      document.getElementById('signUpForm').reset();
+      checkAuthStatus();
+    }
+
+    function handleSignIn(e) {
+      e.preventDefault();
+      const userid = document.getElementById('loginUser').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+
+      const found = users.find(u => u.userid === userid && u.pass === pass);
+      if (!found) {
+        return showAuthError('Invalid Mobile/Email or Password!');
+      }
+
+      currentUser = { name: found.name, userid: found.userid };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+
+      document.getElementById('signInForm').reset();
+      checkAuthStatus();
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      checkAuthStatus();
+    }
+
+    /* ================= LANGUAGE & APP LOGIC ================= */
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      document.getElementById('langSelect').value = lang;
+      document.getElementById('authLangSelect').value = lang;
+      applyLanguage();
+      if (currentUser) {
+        updateMonths();
+        refreshAll();
+      }
+    }
+
+    function applyLanguage() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      if (editingTxId) {
+        document.getElementById('formCardTitle').textContent = t('editEntryTitle');
+        document.getElementById('submitTxBtn').textContent = t('updateBtn');
+      }
+    }
+
+    function selectType(type) {
+      activeType = type;
+      document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+      document.getElementById('inpCategory').innerHTML = CAT_MAP[type].map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function openTab(tabName, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('pane-' + tabName).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        const idx = { home: 0, reminders: 1, goals: 2, charts: 3, list: 4, backup: 5 }[tabName];
+        document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+      }
+      refreshAll();
+    }
+
+    function persist() {
+      localStorage.setItem(TX_KEY, JSON.stringify(transactions));
+      localStorage.setItem(GOAL_KEY, JSON.stringify(goals));
+      localStorage.setItem(REM_KEY, JSON.stringify(reminders));
+      localStorage.setItem(BUDGET_KEY, monthlyBudgetLimit.toString());
+      updateMonths();
+      refreshAll();
+    }
+
+    function promptBudgetLimit() {
+      const val = prompt('Enter Monthly Expense Budget Limit (₹):', monthlyBudgetLimit || '15000');
+      if (val !== null) {
+        const num = parseFloat(val);
+        monthlyBudgetLimit = (!isNaN(num) && num > 0) ? num : 0;
+        persist();
+      }
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('inpAmount').value);
+      const date = document.getElementById('inpDate').value;
+      const category = document.getElementById('inpCategory').value;
+      const mode = document.getElementById('inpMode').value;
+      const note = document.getElementById('inpNote').value.trim();
+
+      if (!amount || amount <= 0) return;
+
+      if (editingTxId) {
+        const idx = transactions.findIndex(x => x.id === editingTxId);
+        if (idx !== -1) {
+          transactions[idx] = { id: editingTxId, type: activeType, amount, date, category, mode, note };
+        }
+        cancelEdit();
+      } else {
+        transactions.unshift({ id: Date.now(), type: activeType, amount, date, category, mode, note });
+        document.getElementById('inpAmount').value = '';
+        document.getElementById('inpNote').value = '';
+      }
+      persist();
+    }
+
+    function startEditTx(id) {
+      const tx = transactions.find(x => x.id === id);
+      if (!tx) return;
+
+      editingTxId = id;
+      openTab('home');
+      selectType(tx.type);
+      document.getElementById('inpAmount').value = tx.amount;
+      document.getElementById('inpDate').value = tx.date;
+      document.getElementById('inpCategory').value = tx.category;
+      document.getElementById('inpMode').value = tx.mode;
+      document.getElementById('inpNote').value = tx.note || '';
+
+      document.getElementById('formCardTitle').textContent = t('editEntryTitle');
+      document.getElementById('submitTxBtn').textContent = t('updateBtn');
+      document.getElementById('cancelEditBtn').style.display = 'block';
+      document.getElementById('entryCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      editingTxId = null;
+      document.getElementById('inpAmount').value = '';
+      document.getElementById('inpNote').value = '';
+      document.getElementById('inpDate').valueAsDate = new Date();
+      document.getElementById('formCardTitle').textContent = t('quickEntry');
+      document.getElementById('submitTxBtn').textContent = t('saveBtn');
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+
+    function removeTx(id) {
+      if (confirm('Delete this entry?')) {
+        if (editingTxId === id) cancelEdit();
+        transactions = transactions.filter(x => x.id !== id);
+        persist();
+      }
+    }
+
+    function updateMonths() {
+      const sel = document.getElementById('monthFilter');
+      const prev = sel.value;
+      const months = [...new Set(transactions.map(x => x.date.slice(0, 7)))].sort().reverse();
+      sel.innerHTML = `<option value="ALL">${t('allMonths')}</option>` + months.map(m => `<option value="${m}">${m}</option>`).join('');
+      if (months.includes(prev)) sel.value = prev;
+    }
+
+    function getMonthData() {
+      const m = document.getElementById('monthFilter').value;
+      return m === 'ALL' ? transactions : transactions.filter(x => x.date.startsWith(m));
+    }
+
+    function rs(val) {
+      return '₹' + val.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function refreshAll() {
+      const data = getMonthData();
+      let inc = 0, exp = 0, sav = 0;
+      let cashBal = 0, bankBal = 0, cardSpend = 0;
+
+      data.forEach(x => {
+        if (x.type === 'income') inc += x.amount;
+        else if (x.type === 'expense') exp += x.amount;
+        else if (x.type === 'saving') sav += x.amount;
+
+        if (x.mode === 'Cash') {
+          if (x.type === 'income') cashBal += x.amount;
+          else cashBal -= x.amount;
+        } else if (x.mode === 'UPI / GPay' || x.mode === 'Bank Transfer') {
+          if (x.type === 'income') bankBal += x.amount;
+          else bankBal -= x.amount;
+        } else if (x.mode === 'Debit / Credit Card') {
+          if (x.type === 'expense' || x.type === 'saving') cardSpend += x.amount;
+          else bankBal += x.amount;
+        }
+      });
+
+      const bal = inc - exp - sav;
+      const rate = inc > 0 ? Math.round((sav / inc) * 100) : 0;
+
+      document.getElementById('sumIncome').textContent = rs(inc);
+      document.getElementById('sumExpense').textContent = rs(exp);
+      document.getElementById('sumSaving').textContent = rs(sav);
+      document.getElementById('savingRateText').textContent = `${t('savingRate')}: ${rate}%`;
+      document.getElementById('sumBalance').textContent = rs(bal);
+
+      const cashEl = document.getElementById('balCash');
+      const bankEl = document.getElementById('balBank');
+      cashEl.textContent = rs(cashBal);
+      cashEl.className = 'w-val ' + (cashBal >= 0 ? 'c-inc' : 'c-exp');
+
+      bankEl.textContent = rs(bankBal);
+      bankEl.className = 'w-val ' + (bankBal >= 0 ? 'c-sav' : 'c-exp');
+
+      document.getElementById('balCard').textContent = rs(cardSpend);
+
+      const selectedM = document.getElementById('monthFilter').value;
+      const targetMonth = selectedM === 'ALL' ? new Date().toISOString().slice(0, 7) : selectedM;
+      const monthExp = transactions
+        .filter(x => x.type === 'expense' && x.date.startsWith(targetMonth))
+        .reduce((acc, cur) => acc + cur.amount, 0);
+
+      document.getElementById('budgetCardTitle').textContent = `${t('budgetTitle')} (${targetMonth})`;
+      const fillEl = document.getElementById('budgetProgressFill');
+      if (monthlyBudgetLimit > 0) {
+        const pct = Math.min(100, Math.round((monthExp / monthlyBudgetLimit) * 100));
+        const rawPct = Math.round((monthExp / monthlyBudgetLimit) * 100);
+        document.getElementById('budgetUsedText').textContent = `${t('spentLbl')}: ${rs(monthExp)} (${rawPct}%)`;
+        document.getElementById('budgetLimitText').textContent = `${t('limitLbl')}: ${rs(monthlyBudgetLimit)}`;
+        fillEl.style.width = pct + '%';
+        if (rawPct >= 100) fillEl.style.background = 'var(--ios-red)';
+        else if (rawPct >= 80) fillEl.style.background = 'var(--ios-orange)';
+        else fillEl.style.background = 'var(--ios-green)';
+      } else {
+        document.getElementById('budgetUsedText').textContent = `${t('spentLbl')}: ${rs(monthExp)}`;
+        document.getElementById('budgetLimitText').textContent = `${t('limitLbl')}: ${t('notSet')}`;
+        fillEl.style.width = '0%';
+      }
+
+      renderTxHTML(data.slice(0, 5), 'recentTxList');
+      renderFullList();
+      renderReminders();
+      renderGoals();
+      drawDonutChart(data);
+      drawBarChart();
+    }
+
+    function renderTxHTML(list, targetId) {
+      const box = document.getElementById(targetId);
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-state">${t('emptyMsg')}</div>`;
+        return;
+      }
+      box.innerHTML = list.map((x, idx) => {
+        const sign = x.type === 'income' ? '+' : '-';
+        const cls = x.type === 'income' ? 'c-inc' : (x.type === 'expense' ? 'c-exp' : 'c-sav');
+        return `
+          <div class="tx-row" style="animation-delay:${idx * 0.03}s">
+            <div class="tx-left">
+              <div class="tx-title">${x.category} <span class="pill ${x.type}">${t(x.type)}</span></div>
+              <div class="tx-sub">${x.date} • ${x.mode}${x.note ? ' • ' + x.note : ''}</div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-val ${cls}">${sign}${rs(x.amount)}</span>
+              <button class="icon-btn edit-btn" onclick="startEditTx(${x.id})" title="Edit">✎</button>
+              <button class="icon-btn del-btn" onclick="removeTx(${x.id})" title="Delete">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFullList() {
+      let list = getMonthData();
+      const ft = document.getElementById('filterType').value;
+      const q = document.getElementById('filterSearch').value.toLowerCase().trim();
+      if (ft !== 'ALL') list = list.filter(x => x.type === ft);
+      if (q) {
+        list = list.filter(x =>
+          x.category.toLowerCase().includes(q) ||
+          (x.note && x.note.toLowerCase().includes(q)) ||
+          x.mode.toLowerCase().includes(q)
+        );
+      }
+      renderTxHTML(list, 'allTxList');
+    }
+
+    function addReminder(e) {
+      e.preventDefault();
+      const type = document.getElementById('remType').value;
+      const person = document.getElementById('remPerson').value.trim();
+      const amount = parseFloat(document.getElementById('remAmount').value);
+      const dueDate = document.getElementById('remDueDate').value;
+      const note = document.getElementById('remNote').value.trim();
+
+      if (!person || !amount || amount <= 0) return;
+
+      reminders.unshift({ id: Date.now(), type, person, amount, dueDate, note, settled: false });
+      document.getElementById('remPerson').value = '';
+      document.getElementById('remAmount').value = '';
+      document.getElementById('remNote').value = '';
+      persist();
+    }
+
+    function shareWhatsAppReminder(id) {
+      const r = reminders.find(x => x.id === id);
+      if (!r) return;
+
+      let msg = '';
+      if (r.type === 'take') {
+        msg = `Hi ${r.person}, friendly reminder regarding ₹${r.amount.toLocaleString('en-IN')}${r.note ? ' (' + r.note + ')' : ''} due on ${r.dueDate}. Please let me know when convenient. Thank you!`;
+      } else {
+        msg = `Hi ${r.person}, just a note that I need to return ₹${r.amount.toLocaleString('en-IN')}${r.note ? ' (' + r.note + ')' : ''} to you by ${r.dueDate}.`;
+      }
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function settleReminder(id) {
+      const r = reminders.find(x => x.id === id);
+      if (!r) return;
+      r.settled = true;
+
+      if (confirm(`Mark settled with ${r.person} (${rs(r.amount)}) and add to main transactions?`)) {
+        const today = new Date().toISOString().slice(0, 10);
+        if (r.type === 'give') {
+          transactions.unshift({
+            id: Date.now(),
+            type: 'expense',
+            amount: r.amount,
+            date: today,
+            category: 'Other Daily Expense',
+            mode: 'UPI / GPay',
+            note: `Returned to ${r.person}${r.note ? ' (' + r.note + ')' : ''}`
+          });
+        } else {
+          transactions.unshift({
+            id: Date.now(),
+            type: 'income',
+            amount: r.amount,
+            date: today,
+            category: 'Money Returned by Friend',
+            mode: 'UPI / GPay',
+            note: `Received from ${r.person}${r.note ? ' (' + r.note + ')' : ''}`
+          });
+        }
+      }
+      persist();
+    }
+
+    function deleteReminder(id) {
+      if (confirm('Delete this reminder?')) {
+        reminders = reminders.filter(x => x.id !== id);
+        persist();
+      }
+    }
+
+    function renderReminders() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      let toPay = 0, toReceive = 0, urgentCount = 0;
+
+      reminders.forEach(r => {
+        if (!r.settled) {
+          if (r.type === 'give') toPay += r.amount;
+          else toReceive += r.amount;
+          if (r.dueDate <= todayStr) urgentCount++;
+        }
+      });
+
+      document.getElementById('sumToPay').textContent = rs(toPay);
+      document.getElementById('sumToReceive').textContent = rs(toReceive);
+
+      const banner = document.getElementById('dueAlertBanner');
+      const badge = document.getElementById('remNavBadge');
+      if (urgentCount > 0) {
+        banner.style.display = 'flex';
+        document.getElementById('dueAlertText').textContent = `🔔 ${urgentCount} ${t('dueBannerText')}`;
+        badge.style.display = 'inline-block';
+        badge.textContent = urgentCount;
+      } else {
+        banner.style.display = 'none';
+        badge.style.display = 'none';
+      }
+
+      const box = document.getElementById('remindersList');
+      if (!reminders.length) {
+        box.innerHTML = `<div class="empty-state">${t('emptyMsg')}</div>`;
+        return;
+      }
+
+      const sorted = [...reminders].sort((a, b) => {
+        if (a.settled !== b.settled) return a.settled ? 1 : -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      });
+
+      box.innerHTML = sorted.map(r => {
+        const isOverdue = !r.settled && r.dueDate < todayStr;
+        const isToday = !r.settled && r.dueDate === todayStr;
+        const urgentCls = (isOverdue || isToday) ? 'urgent' : (r.settled ? 'settled' : '');
+        const typePill = r.type === 'give'
+          ? `<span class="pill give">${t('badgeGive')}</span>`
+          : `<span class="pill take">${t('badgeTake')}</span>`;
+
+        let statusPill = '';
+        if (r.settled) statusPill = `<span class="pill income">${t('settled')}</span>`;
+        else if (isOverdue) statusPill = `<span class="pill overdue">${t('overdue')}</span>`;
+        else if (isToday) statusPill = `<span class="pill today">${t('dueToday')}</span>`;
+
+        return `
+          <div class="rem-box ${urgentCls}">
+            <div class="rem-top">
+              <div>
+                <div class="tx-title">${r.person} ${typePill} ${statusPill}</div>
+                <div class="tx-sub">📅 Due: <b>${r.dueDate}</b>${r.note ? ' • ' + r.note : ''}</div>
+              </div>
+              <div class="tx-right">
+                <span class="tx-val ${r.type === 'give' ? 'c-exp' : 'c-inc'}">${rs(r.amount)}</span>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:7px; margin-top:9px; flex-wrap:wrap;">
+              ${!r.settled ? `<button class="wa-btn" onclick="shareWhatsAppReminder(${r.id})">💬 ${t('waShare')}</button>` : ''}
+              ${!r.settled ? `<button class="done-btn" onclick="settleReminder(${r.id})">${t('markDone')}</button>` : ''}
+              <button class="icon-btn del-btn" onclick="deleteReminder(${r.id})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addGoal(e) {
+      e.preventDefault();
+      const title = document.getElementById('goalTitle').value.trim();
+      const target = parseFloat(document.getElementById('goalTarget').value);
+      const saved = parseFloat(document.getElementById('goalSaved').value) || 0;
+      if (!title || target <= 0) return;
+
+      goals.push({ id: Date.now(), title, target, saved });
+      document.getElementById('goalTitle').value = '';
+      document.getElementById('goalTarget').value = '';
+      document.getElementById('goalSaved').value = '0';
+      persist();
+    }
+
+    function depositGoal(id) {
+      const inp = document.getElementById('g-add-' + id);
+      const amt = parseFloat(inp.value);
+      if (!amt || amt <= 0) return;
+
+      const g = goals.find(x => x.id === id);
+      if (g) {
+        g.saved += amt;
+        transactions.unshift({
+          id: Date.now(),
+          type: 'saving',
+          amount: amt,
+          date: new Date().toISOString().slice(0, 10),
+          category: 'Emergency Fund',
+          mode: 'Bank Transfer',
+          note: 'Goal: ' + g.title
+        });
+        inp.value = '';
+        persist();
+      }
+    }
+
+    function deleteGoal(id) {
+      if (confirm('Delete this savings goal?')) {
+        goals = goals.filter(g => g.id !== id);
+        persist();
+      }
+    }
+
+    function renderGoals() {
+      const box = document.getElementById('goalsContainer');
+      if (!goals.length) {
+        box.innerHTML = `<div class="empty-state">${t('emptyMsg')}</div>`;
+        return;
+      }
+      box.innerHTML = goals.map(g => {
+        const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
+        return `
+          <div class="goal-box">
+            <div class="goal-top">
+              <span class="goal-name">${g.title} (${pct}%)</span>
+              <button class="icon-btn del-btn" onclick="deleteGoal(${g.id})">✕</button>
+            </div>
+            <div class="goal-nums">Saved: <b>${rs(g.saved)}</b> / Target: <b>${rs(g.target)}</b></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="goal-actions">
+              <input type="number" id="g-add-${g.id}" placeholder="₹" min="1" />
+              <button type="button" class="btn-sm" onclick="depositGoal(${g.id})">${t('depositBtn')}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function drawDonutChart(data) {
+      const canvas = document.getElementById('donutCanvas');
+      const ctx = canvas.getContext('2d');
+      const legend = document.getElementById('donutLegend');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const expenses = data.filter(x => x.type === 'expense');
+      if (!expenses.length) {
+        legend.innerHTML = `<div class="empty-state">${t('emptyMsg')}</div>`;
+        return;
+      }
+
+      const map = {};
+      let total = 0;
+      expenses.forEach(e => {
+        map[e.category] = (map[e.category] || 0) + e.amount;
+        total += e.amount;
+      });
+
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      let startAngle = -Math.PI / 2;
+      const cx = 110, cy = 110, r = 90;
+
+      entries.forEach(([cat, val], i) => {
+        const slice = (val / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, startAngle, startAngle + slice);
+        ctx.closePath();
+        ctx.fillStyle = CHART_COLORS[i % CHART_COLORS.length];
+        ctx.fill();
+        startAngle += slice;
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 12px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(t('expense'), cx, cy - 4);
+      ctx.fillText(rs(total), cx, cy + 15);
+
+      legend.innerHTML = entries.map(([cat, val], i) => {
+        const pct = Math.round((val / total) * 100);
+        const col = CHART_COLORS[i % CHART_COLORS.length];
+        return `
+          <div class="legend-item">
+            <span><i class="dot" style="background:${col}"></i>${cat} (${pct}%)</span>
+            <b>${rs(val)}</b>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function drawBarChart() {
+      const canvas = document.getElementById('barCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const months = [...new Set(transactions.map(x => x.date.slice(0, 7)))].sort().slice(-4);
+      if (!months.length) return;
+
+      const summary = months.map(m => {
+        let inc = 0, exp = 0, sav = 0;
+        transactions.filter(x => x.date.startsWith(m)).forEach(x => {
+          if (x.type === 'income') inc += x.amount;
+          else if (x.type === 'expense') exp += x.amount;
+          else if (x.type === 'saving') sav += x.amount;
+        });
+        return { m, inc, exp, sav };
+      });
+
+      const maxVal = Math.max(...summary.flatMap(s => [s.inc, s.exp, s.sav]), 100);
+      const chartH = 160;
+      const baseY = 180;
+      const groupW = canvas.width / summary.length;
+
+      summary.forEach((s, idx) => {
+        const startX = idx * groupW + groupW * 0.18;
+        const barW = (groupW * 0.64) / 3;
+        const bars = [
+          { val: s.inc, col: '#34c759' },
+          { val: s.exp, col: '#ff3b30' },
+          { val: s.sav, col: '#007aff' }
+        ];
+
+        bars.forEach((b, bi) => {
+          const h = (b.val / maxVal) * chartH;
+          ctx.fillStyle = b.col;
+          ctx.fillRect(startX + bi * barW, baseY - h, barW - 3, h);
+        });
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 11px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(s.m, idx * groupW + groupW / 2, baseY + 16);
+      });
+    }
+
+    function exportCSV() {
+      if (!transactions.length) return alert('No data to export.');
+      const header = ['Date', 'Type', 'Category', 'Amount', 'Mode', 'Note'];
+      const rows = transactions.map(x => [
+        x.date,
+        x.type,
+        `"${x.category.replace(/"/g, '""')}"`,
+        x.amount,
+        `"${x.mode.replace(/"/g, '""')}"`,
+        `"${(x.note || '').replace(/"/g, '""')}"`
+      ]);
+      const csv = '\uFEFF' + [header.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ArthaSanchay_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importCSV(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const lines = ev.target.result.split(/\r?\n/).slice(1);
+        let count = 0;
+        lines.forEach(line => {
+          if (!line.trim()) return;
+          const cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+          if (cols.length >= 4 && !isNaN(parseFloat(cols[3]))) {
+            transactions.push({
+              id: Date.now() + Math.random(),
+              date: cols[0] || new Date().toISOString().slice(0, 10),
+              type: ['income', 'expense', 'saving'].includes(cols[1]) ? cols[1] : 'expense',
+              category: cols[2] || 'Other Daily Expense',
+              amount: parseFloat(cols[3]),
+              mode: cols[4] || 'UPI / GPay',
+              note: cols[5] || ''
+            });
+            count++;
+          }
+        });
+        persist();
+        alert(`${count} records imported.`);
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAll() {
+      if (confirm('Clear all transactions, reminders and goals permanently?')) {
+        transactions = [];
+        goals = [];
+        reminders = [];
+        monthlyBudgetLimit = 0;
+        persist();
+      }
+    }
+  </script>
+</body>
+</html>
